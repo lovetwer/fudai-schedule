@@ -1,0 +1,4 @@
+.playwright-cli/
+.impeccable.md
+*.log
+.DS_Store
