@@ -1,281 +1,185 @@
-<!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<!doctype html>
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4efe5">
-  <meta name="description" content="12月8日直播福袋时刻表，42场合并去重，支持奖品筛选、主播搜索、收藏与日历导出。">
-  <title>福袋时刻 · 12月8日好运指南</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ad3c2c'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='38' fill='%23f5e7c8'%3E%E7%A6%8F%3C/text%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b090a">
+  <meta name="description" content="福袋雷达 · 12月8日直播福袋汇总看板">
+  <title>福袋雷达 · 好福气，不必错过</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/lucky-bag-hero.webp" fetchpriority="high">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#schedule">跳至场次列表</a>
-  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
-  <div class="paper-grain" aria-hidden="true"></div>
-  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
-
-  <svg class="svg-sprite" aria-hidden="true">
-    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></symbol>
-    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path></symbol>
-    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"></path></symbol>
-    <symbol id="icon-star" viewBox="0 0 24 24"><path d="m12 3 2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 17.03l-5.5 2.89 1.05-6.12L3.1 9.47l6.15-.9L12 3Z"></path></symbol>
-    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"></path></symbol>
-    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></symbol>
-    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"></path></symbol>
-    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></symbol>
-    <symbol id="icon-gift" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="1"></rect><path d="M12 9v12M3 13h18M7.5 9C5 9 4 7.5 4.8 5.8 6.3 2.8 10 6 12 9M16.5 9C19 9 20 7.5 19.2 5.8 17.7 2.8 14 6 12 9"></path></symbol>
-    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
-    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></symbol>
-    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"></path><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle></symbol>
-    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></symbol>
-    <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M10.3 4.1 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.1a2 2 0 0 0-3.4 0Z"></path><path d="M12 9v4M12 17h.01"></path></symbol>
-    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"></path></symbol>
-    <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M12 2c.7 5.8 4.2 9.3 10 10-5.8.7-9.3 4.2-10 10-.7-5.8-4.2-9.3-10-10 5.8-.7 9.3-4.2 10-10Z"></path></symbol>
+  <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2M8 12h8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></symbol>
+    <symbol id="i-tablet" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M11 17h2"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="13" rx="2"/><path d="m2 20 20-4M4 16h16"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11H2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12" r="4"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3V10Z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5m0 3h.01"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2Z"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8a7 7 0 0 1 11.8-2L20 8M4 16l2.1 2A7 7 0 0 0 18 16"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9"/><path d="M10 3H3v18h18v-7"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18"/></symbol>
   </svg>
 
-  <header class="site-header" id="site-header">
-    <a class="brand" href="#schedule" aria-label="福袋时刻首页">
-      <span class="brand-seal" aria-hidden="true">福</span>
-      <span class="brand-type"><strong>福袋时刻</strong><small>FORTUNE RADAR</small></span>
-    </a>
-    <nav class="main-nav" aria-label="主导航">
-      <a href="#schedule">今日场次</a>
-      <a href="#conflicts">差异核对 <span>2</span></a>
-      <a href="#sources">情报来源</a>
-    </nav>
-    <div class="header-actions">
-      <button class="icon-button search-shortcut" type="button" data-focus-search aria-label="搜索主播，快捷键斜杠">
-        <svg><use href="#icon-search"></use></svg><kbd>/</kbd>
-      </button>
-      <button class="icon-button" id="theme-toggle" type="button" aria-label="切换至夜间模式" aria-pressed="false">
-        <svg class="theme-icon-sun"><use href="#icon-sun"></use></svg>
-        <svg class="theme-icon-moon"><use href="#icon-moon"></use></svg>
-      </button>
+  <a class="skip-link" href="#main">跳到福袋列表</a>
+  <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#" aria-label="福袋雷达首页">
+        <span class="brand-seal"><svg><use href="#i-bag"/></svg></span>
+        <span class="brand-copy"><strong>福袋雷达</strong><small>LUCKY BAG RADAR</small></span>
+      </a>
+      <nav class="desktop-nav" aria-label="主导航">
+        <a class="nav-link active" href="#live">正在开抢</a>
+        <a class="nav-link" href="#schedule">全部场次</a>
+        <a class="nav-link" href="#sources">情报来源</a>
+      </nav>
+      <div class="header-actions">
+        <span class="snapshot-chip"><span class="status-dot"></span>12.08 快照</span>
+        <button class="icon-button search-trigger" type="button" aria-label="搜索主播或奖品，快捷键 Control K" title="搜索 · Ctrl K"><svg><use href="#i-search"/></svg></button>
+        <button class="icon-button notification-button" type="button" aria-label="查看我的提醒" title="我的提醒"><svg><use href="#i-bell"/></svg><span class="notification-count" hidden>0</span></button>
+        <a class="export-button" href="#" id="headerExport" aria-label="导出当前清单为 CSV"><svg><use href="#i-download"/></svg><span>导出清单</span></a>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section class="list-masthead" aria-labelledby="list-title">
-      <div><span>12月8日 · 今日福袋</span><h1 id="list-title">福袋列表</h1></div>
-      <p><strong>42</strong> 场 · 按时间从近到远</p>
-    </section>
-
-    <section class="hero" id="top" aria-labelledby="hero-title">
+  <main id="main">
+    <section class="hero section-shell" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <div class="eyebrow reveal-item"><span class="live-dot"></span>12月8日 · 周二<span class="eyebrow-rule"></span>DAILY LUCKY INDEX</div>
-        <h1 id="hero-title" class="reveal-item"><span>今天的好运，</span><br><span class="hero-title-line"><em>一眼看全。</em></span></h1>
-        <p class="hero-lede reveal-item">42 场合并去重，按时间排好。<br>进来就能看到今天有哪些福袋。</p>
-        <div class="hero-actions reveal-item">
-          <button class="button button-primary" id="open-fortune" type="button">
-            <span>开启今日好运</span><svg><use href="#icon-spark"></use></svg>
-          </button>
-          <a class="text-link" href="#schedule">查看完整 42 场<svg><use href="#icon-arrow"></use></svg></a>
+        <div class="eyebrow"><span></span>2026 · 冬日好运特别放送</div>
+        <h1 id="hero-title">好福气，<br><em>不必错过。</em></h1>
+        <p class="hero-description">42 场直播福袋，一张表替你盯紧。<span class="desktop-only">从正在开抢到压轴好礼，每一份好运都有迹可循。</span></p>
+        <div class="hero-actions">
+          <a class="primary-button" href="#live"><span class="live-dot"></span>查看正在直播<svg><use href="#i-arrow"/></svg></a>
+          <button class="text-button" id="shareSummary" type="button"><svg><use href="#i-copy"/></svg>复制今日情报</button>
         </div>
-        <div class="next-session reveal-item" id="next-session" aria-live="polite">
-          <div class="next-label"><span class="live-dot"></span><span id="next-label-text">下一场好运</span></div>
-          <div class="next-main"><strong id="next-time">22:30</strong><span id="next-host">陈伯 · 苹果手机</span></div>
-          <div class="countdown" id="countdown">正在校准时间</div>
+        <div class="hero-meta">
+          <span><svg><use href="#i-clock"/></svg>12月8日 · 10:24 数据快照</span>
+          <span class="meta-divider"></span>
+          <span>已合并 2 家情报源</span>
         </div>
       </div>
-
-      <div class="hero-side reveal-item">
-        <section class="hero-preview" aria-labelledby="preview-title">
-          <div class="preview-head">
-            <div><span class="section-kicker">TODAY'S LIST / 首屏速览</span><h2 id="preview-title">今天的福袋，从这里开始</h2></div>
-            <small>前 5 场 · 07:00 起</small>
-          </div>
-          <ol class="preview-list" id="hero-preview-list"></ol>
-          <a class="preview-foot" href="#schedule">查看完整 42 场时刻表<svg><use href="#icon-arrow"></use></svg></a>
-        </section>
-
-        <div class="hero-art" id="hero-art">
-          <div class="orbit orbit-outer" aria-hidden="true">
-            <svg viewBox="0 0 400 400">
-              <defs><path id="orbit-path" d="M200,200 m-166,0 a166,166 0 1,1 332,0 a166,166 0 1,1 -332,0"></path></defs>
-              <text><textPath href="#orbit-path">GOOD LUCK IS ON THE WAY · 好运正在路上 · 12.08 · </textPath></text>
-            </svg>
-          </div>
-          <div class="orbit-line" aria-hidden="true"></div>
-          <span class="art-note note-one" aria-hidden="true">好 事 发 生</span>
-          <span class="art-note note-two" aria-hidden="true">LUCKY 42</span>
-          <button class="fortune-bag" id="fortune-bag" type="button" aria-label="点击福袋，开启今日好运">
-            <svg viewBox="0 0 360 400" role="img" aria-label="系着金色绳结的朱砂红福袋">
-              <defs>
-                <linearGradient id="bag-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d76a4c"></stop><stop offset="0.48" stop-color="#ad3c2c"></stop><stop offset="1" stop-color="#76251f"></stop></linearGradient>
-                <linearGradient id="bag-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5dfa7"></stop><stop offset="0.5" stop-color="#c79b54"></stop><stop offset="1" stop-color="#8a612d"></stop></linearGradient>
-                <radialGradient id="seal-gold"><stop offset="0" stop-color="#f8e8ba"></stop><stop offset="1" stop-color="#c6984c"></stop></radialGradient>
-                <filter id="bag-shadow" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="20" stdDeviation="16" flood-color="#5d281c" flood-opacity=".22"></feDropShadow></filter>
-              </defs>
-              <ellipse class="bag-shadow" cx="180" cy="362" rx="100" ry="16" fill="#7d4a30" opacity=".16"></ellipse>
-              <g class="bag-object" filter="url(#bag-shadow)">
-                <path class="bag-handle" d="M125 145C99 58 139 30 180 106 221 30 261 58 235 145" fill="none" stroke="url(#bag-gold)" stroke-width="12" stroke-linecap="round"></path>
-                <path d="M118 126C90 169 62 238 77 300c14 58 66 70 103 70s89-12 103-70c15-62-13-131-41-174Z" fill="url(#bag-red)"></path>
-                <path d="M118 126c17 20 107 20 124 0l-15-37c-27 15-67 15-94 0Z" fill="#8f2e25"></path>
-                <path class="bag-opening" d="M133 89c25-15 69-15 94 0-25 14-69 14-94 0Z" fill="#4e1f1b"></path>
-                <path d="M105 151c35 19 115 19 150 0" fill="none" stroke="url(#bag-gold)" stroke-width="13" stroke-linecap="round"></path>
-                <path d="M177 151c-32 6-62 37-52 51 11 15 45-19 58-42M183 151c32 6 62 37 52 51-11 15-45-19-58-42" fill="none" stroke="url(#bag-gold)" stroke-width="8" stroke-linecap="round"></path>
-                <circle cx="180" cy="155" r="15" fill="url(#bag-gold)"></circle>
-                <path d="M109 201c-17 56-14 104 15 131" fill="none" stroke="#e58b69" stroke-width="4" stroke-linecap="round" opacity=".38"></path>
-                <circle cx="180" cy="262" r="59" fill="none" stroke="#d9b46c" stroke-width="1.5" opacity=".65"></circle>
-                <circle cx="180" cy="262" r="51" fill="url(#seal-gold)"></circle>
-                <text x="180" y="286" text-anchor="middle" font-size="70" font-weight="700" fill="#8d3025" font-family="Noto Serif SC, Songti SC, serif">福</text>
-                <path d="m265 230 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#f4dfa9" opacity=".9"></path>
-              </g>
-            </svg>
-            <span class="bag-hint">轻点 · 接好运</span>
-          </button>
-          <div class="fortune-message" id="fortune-message" role="status">今日宜：准时出现，好运自然发生。</div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="art-caption">今日<br>福运</div>
+        <div class="hero-bag">
+          <div class="asset-frame bag-frame"><img class="asset-img" src="assets/lucky-bag-hero.webp" alt="" width="720" height="720" fetchpriority="high"></div>
         </div>
+        <div class="prize-orbit">
+          <span class="asset-frame chip chip-phone"><img class="asset-img" src="assets/phone.webp" alt="" width="1024" height="1024" loading="lazy"></span>
+          <span class="asset-frame chip chip-tablet"><img class="asset-img" src="assets/tablet.webp" alt="" width="1024" height="1024" loading="lazy"></span>
+          <span class="asset-frame chip chip-gift"><img class="asset-img" src="assets/gift-box.webp" alt="" width="1024" height="1024" loading="lazy"></span>
+          <span class="asset-frame chip chip-scooter"><img class="asset-img" src="assets/scooter.webp" alt="" width="1024" height="1024" loading="lazy"></span>
+        </div>
+        <div class="art-stamp">好运<br>正在发生</div>
       </div>
     </section>
 
-    <div class="dispatch-strip" aria-label="今日情报摘要">
-      <span class="dispatch-title">TODAY'S DISPATCH</span>
-      <p><strong>momo 姐 40 场</strong><span>×</span><strong>每天进步一点点 41 场</strong><span>×</span><strong>小兔一定中今日未发</strong></p>
-      <a href="#sources">查看来源<svg><use href="#icon-arrow"></use></svg></a>
-    </div>
+    <section class="stats-section section-shell" aria-label="今日数据概览">
+      <div class="stat-lead"><span>今日情报</span><strong>一览无余</strong></div>
+      <div class="stat-item"><span class="stat-label">福袋总场次</span><div><strong class="count-up" data-target="42">0</strong><small>场</small></div><span class="stat-note">跨 2 家来源合并</span></div>
+      <div class="stat-item"><span class="stat-label">直播进行中</span><div><strong class="count-up live-count" data-target="4">0</strong><small>场</small></div><span class="stat-note"><i class="mini-live-dot"></i>此刻最值得关注</span></div>
+      <div class="stat-item"><span class="stat-label">苹果系奖品</span><div><strong class="count-up" data-target="39">0</strong><small>份</small></div><span class="stat-note">手机 / 平板 / 电脑</span></div>
+      <div class="stat-item"><span class="stat-label">待核对场次</span><div><strong class="count-up" data-target="2">0</strong><small>条</small></div><button class="stat-link" id="conflictShortcut" type="button">查看差异<svg><use href="#i-arrow"/></svg></button></div>
+    </section>
 
-    <section class="schedule-section" id="schedule" aria-labelledby="schedule-title">
+    <section class="live-section section-shell" id="live" aria-labelledby="live-title">
       <div class="section-heading">
-        <div>
-          <span class="section-kicker">THE LINEUP / 01</span>
-          <h2 id="schedule-title">按时间，接住好运</h2>
-        </div>
-        <p>从清晨第一场，到夜晚压轴场。<br>点开播主，收藏或加入你的日历。</p>
+        <div><div class="section-kicker"><span class="pulse-ring"></span>ON AIR NOW</div><h2 id="live-title">此刻，好运正在派送</h2></div>
+        <a class="section-link" href="#schedule" data-set-filter="live">查看全部直播中<svg><use href="#i-arrow"/></svg></a>
       </div>
-
-      <button class="conflict-banner" type="button" data-scroll-conflicts>
-        <span class="conflict-icon"><svg><use href="#icon-alert"></use></svg></span>
-        <span><strong>有 2 场信息没对上</strong><small>黄有明、森与知己一家的时间或奖品存在来源差异</small></span>
-        <span class="banner-action">展开核对<svg><use href="#icon-arrow"></use></svg></span>
-      </button>
-
-      <div class="control-deck" id="control-deck">
-        <div class="search-field">
-          <svg><use href="#icon-search"></use></svg>
-          <label class="sr-only" for="search-input">搜索主播或奖品</label>
-          <input id="search-input" type="search" placeholder="搜索主播或奖品…" autocomplete="off">
-          <kbd>/</kbd>
-          <button id="clear-search" type="button" aria-label="清空搜索" hidden><svg><use href="#icon-close"></use></svg></button>
-        </div>
-        <div class="source-select-wrap">
-          <label class="sr-only" for="source-filter">按来源筛选</label>
-          <select id="source-filter">
-            <option value="all">全部来源</option>
-            <option value="both">两家都有</option>
-            <option value="momo">仅 momo 姐</option>
-            <option value="daily">仅每天进步一点点</option>
-            <option value="conflict">待核对</option>
-          </select>
-          <svg><use href="#icon-chevron"></use></svg>
-        </div>
-        <button class="favorites-filter" id="favorites-filter" type="button" aria-pressed="false">
-          <svg><use href="#icon-star"></use></svg><span>我的收藏</span><strong id="favorite-count">0</strong>
-        </button>
-        <div class="view-toggle" role="group" aria-label="切换场次视图">
-          <button class="is-active" type="button" data-view="timeline" aria-label="时间轴视图" aria-pressed="true"><svg><use href="#icon-list"></use></svg></button>
-          <button type="button" data-view="grid" aria-label="卡片视图" aria-pressed="false"><svg><use href="#icon-grid"></use></svg></button>
-        </div>
-      </div>
-
-      <div class="prize-filters" role="group" aria-label="按奖品筛选">
-        <button class="filter-chip is-active" type="button" data-prize="all" aria-pressed="true">全部 <span>42</span></button>
-        <button class="filter-chip" type="button" data-prize="applePhone" aria-pressed="false">苹果手机</button>
-        <button class="filter-chip" type="button" data-prize="tablet" aria-pressed="false">平板 / iPad</button>
-        <button class="filter-chip" type="button" data-prize="phone" aria-pressed="false">其他手机</button>
-        <button class="filter-chip" type="button" data-prize="other" aria-pressed="false">其他好物</button>
-      </div>
-
-      <div class="result-meta">
-        <p id="result-count" role="status">共 42 场好运</p>
-        <button id="reset-filters" type="button" hidden>清除筛选<svg><use href="#icon-close"></use></svg></button>
-      </div>
-
-      <div class="schedule-layout">
-        <div id="schedule-list" class="schedule-list timeline-view" aria-label="福袋场次列表"></div>
-        <aside class="day-pulse" aria-labelledby="pulse-title">
-          <span class="section-kicker">LUCKY PULSE</span>
-          <h3 id="pulse-title">今日好运峰值</h3>
-          <div class="pulse-time"><strong>08:00</strong><span>11 场已确认<br>早间最密集</span></div>
-          <div class="pulse-chart" id="pulse-chart" aria-label="各整点场次数分布图"></div>
-          <div class="pulse-legend"><span><i class="legend-dot confirmed"></i>两家已核对</span><span><i class="legend-dot single"></i>单家情报</span></div>
-          <div class="pulse-note"><svg><use href="#icon-spark"></use></svg><p>早八场选择最多，晚间 21:00 后还有 <strong>5 场</strong>已确认好运。</p></div>
-          <button class="text-link" type="button" id="show-next">跳至最近一场<svg><use href="#icon-arrow"></use></svg></button>
-        </aside>
-      </div>
-
-      <div class="empty-state" id="empty-state" hidden>
-        <span class="empty-seal">福</span>
-        <h3>这份好运还没被找到</h3>
-        <p>换个主播名、奖品或来源试试。</p>
-        <button class="button button-primary" type="button" data-reset-all>查看全部 42 场</button>
-      </div>
-      <noscript><p class="noscript-note">请启用 JavaScript 以查看可筛选的 42 场完整时刻表。</p></noscript>
+      <div class="live-grid" id="liveGrid"></div>
     </section>
 
-    <section class="conflicts-section" id="conflicts" aria-labelledby="conflicts-title">
-      <div class="section-heading compact">
-        <div><span class="section-kicker">DOUBLE CHECK / 02</span><h2 id="conflicts-title">这两场，先别急着定闹钟</h2></div>
-        <p>保留原始差异，不擅自合并。<br>开播前建议再去直播间确认。</p>
+    <section class="schedule-section section-shell" id="schedule" aria-labelledby="schedule-title">
+      <div class="section-heading schedule-heading">
+        <div><div class="section-kicker">THE FULL LINEUP</div><h2 id="schedule-title">今日福袋清单</h2><p id="resultSummary" aria-live="polite">共 42 场 · 按开抢时间排序</p></div>
+        <div class="view-switch" role="group" aria-label="列表显示方式">
+          <button class="view-button active" type="button" data-view="list" aria-label="清单视图" aria-pressed="true"><svg><use href="#i-list"/></svg><span>清单</span></button>
+          <button class="view-button" type="button" data-view="timeline" aria-label="时间轴视图" aria-pressed="false"><svg><use href="#i-clock"/></svg><span>时间轴</span></button>
+        </div>
       </div>
-      <div class="conflict-grid">
-        <article class="conflict-card reveal-on-scroll">
-          <div class="conflict-card-head"><span>01 / 奖品与时间均不同</span><span class="status-badge">待核对</span></div>
-          <h3>黄有明</h3>
-          <div class="compare-row"><div><small>福袋锦鲤 momo 姐</small><strong>09:00 <span>·</span> 手机</strong></div><div><small>每天进步一点点</small><strong>08:00 <span>·</span> 平板</strong></div></div>
-          <button class="conflict-detail" type="button" data-open-event="huang-youming">查看场次详情<svg><use href="#icon-arrow"></use></svg></button>
-        </article>
-        <article class="conflict-card reveal-on-scroll">
-          <div class="conflict-card-head"><span>02 / 开播时间不同</span><span class="status-badge">待核对</span></div>
-          <h3>森与知己一家</h3>
-          <div class="compare-row"><div><small>其中一家记录</small><strong>20:00</strong></div><div><small>另一家记录</small><strong>21:30</strong></div></div>
-          <p class="compare-footnote">原始汇总未注明两个时间分别对应的来源。</p>
-          <button class="conflict-detail" type="button" data-open-event="senyu-zhiji">查看场次详情<svg><use href="#icon-arrow"></use></svg></button>
-        </article>
+
+      <div class="filter-bar">
+        <div class="filter-tabs" role="group" aria-label="按状态筛选">
+          <button class="filter-tab active" type="button" data-filter="all" aria-pressed="true">全部 <span>42</span></button>
+          <button class="filter-tab" type="button" data-filter="live" aria-pressed="false">直播中 <span>4</span></button>
+          <button class="filter-tab" type="button" data-filter="upcoming" aria-pressed="false">即将开抢 <span>15</span></button>
+          <button class="filter-tab" type="button" data-filter="favorites" aria-pressed="false"><svg><use href="#i-heart"/></svg>我的提醒</button>
+        </div>
+        <div class="filter-controls">
+          <label class="select-wrap"><span class="sr-only">按奖品筛选</span><svg><use href="#i-filter"/></svg><select id="prizeFilter"><option value="all">全部奖品</option><option value="phone">苹果手机</option><option value="tablet">平板 / iPad</option><option value="computer">电脑</option><option value="camera">相机</option><option value="appliance">家电</option><option value="other">其他</option></select></label>
+          <label class="inline-search"><span class="sr-only">搜索主播或奖品</span><svg><use href="#i-search"/></svg><input id="searchInput" type="search" placeholder="搜索主播 / 奖品" autocomplete="off"></label>
+        </div>
+      </div>
+
+      <div class="conflict-banner" id="conflictBanner">
+        <svg><use href="#i-alert"/></svg><div><strong>有 2 场次情报不一致</strong><span>黄有明、森与知己一家的开抢时间或奖品待确认。</span></div>
+        <button type="button" id="reviewConflicts">查看差异<svg><use href="#i-chevron"/></svg></button>
+      </div>
+
+      <div class="event-list" id="eventList"></div>
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-asset"><img class="asset-img" src="assets/scooter.webp" alt="奖品还在路上" width="1024" height="1024" loading="lazy"></div>
+        <h3>这份好运还在路上</h3>
+        <p>没有符合条件的场次，换个关键词或筛选条件试试。</p>
+        <button class="secondary-button" id="resetFilters" type="button">重置筛选</button>
       </div>
     </section>
 
-    <section class="sources-section" id="sources" aria-labelledby="sources-title">
-      <div class="section-heading compact">
-        <div><span class="section-kicker">THE SOURCES / 03</span><h2 id="sources-title">今日情报，从这里来</h2></div>
-        <p>两家已发，一家今日休息。<br>合并去重后共收录 42 场。</p>
-      </div>
-      <div class="source-ledger">
-        <article class="source-row reveal-on-scroll">
-          <span class="source-index">01</span><div class="source-name"><span class="source-avatar">M</span><div><h3>福袋锦鲤 momo 姐</h3><p>今日已发布</p></div></div>
-          <strong class="source-number">40<small>场</small></strong><span class="source-state published"><i></i>已收录</span>
-        </article>
-        <article class="source-row reveal-on-scroll">
-          <span class="source-index">02</span><div class="source-name"><span class="source-avatar">进</span><div><h3>每天进步一点点</h3><p>今日已发布</p></div></div>
-          <strong class="source-number">41<small>场</small></strong><span class="source-state published"><i></i>已收录</span>
-        </article>
-        <article class="source-row is-resting reveal-on-scroll">
-          <span class="source-index">03</span><div class="source-name"><span class="source-avatar">兔</span><div><h3>小兔一定中</h3><p>今天没发 · 睡过头了</p></div></div>
-          <strong class="source-number">—</strong><span class="source-state resting"><i></i>今日休息</span>
-        </article>
-      </div>
-      <p class="source-disclaimer">场次由两家公开汇总交叉整理，仅供参考；实际开播时间、奖品与活动规则请以主播直播间为准。</p>
+    <section class="sources-section section-shell" id="sources" aria-labelledby="sources-title">
+      <div class="source-intro"><div class="section-kicker">SOURCE NOTES</div><h2 id="sources-title">好情报，也要有据可查</h2><p>场次由两位情报员汇总合并，同名场次去重；存在差异的信息保留双来源，不擅自下定论。</p><div class="source-total"><strong>2</strong><span>家情报源<br>交叉验证</span></div></div>
+      <article class="source-card"><div class="source-avatar">m</div><div><span class="source-tag">主要来源</span><h3>福袋锦鲤 momo 姐</h3><p>覆盖 40 场 · 侧重全时段蹲守</p></div><span class="source-count">40</span></article>
+      <article class="source-card"><div class="source-avatar second">进</div><div><span class="source-tag">补充来源</span><h3>每天进步一点点</h3><p>覆盖 41 场 · 补充独有场次</p></div><span class="source-count">41</span></article>
+      <div class="source-note"><svg><use href="#i-alert"/></svg><p><strong>小兔一定中今日未发布</strong><span>原定情报源暂缺，本页未纳入该来源场次。</span></p></div>
     </section>
+
+    <section class="closing-section section-shell" aria-label="结束语"><img class="closing-asset" src="assets/gift-box.webp" alt="礼盒" width="1024" height="1024" loading="lazy"><p>愿每一份期待，都不落空。</p><span>LUCKY BAG RADAR · 12.08</span></section>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-mark"><span class="brand-seal">福</span><div><strong>愿每一次等待，都有好运回应。</strong><small>FORTUNE FAVORS THE ON TIME.</small></div></div>
-    <a href="#schedule" class="back-top">回到顶部<svg><use href="#icon-arrow"></use></svg></a>
-    <p>12.08 福袋时刻 · 为每一场小确幸而整理</p>
-  </footer>
+  <footer class="site-footer section-shell"><div><strong>福袋雷达</strong><span>信息仅供个人追更参考，请以主播直播间实际开抢为准。</span></div><a href="#main">回到顶部 ↑</a></footer>
 
-  <dialog class="event-dialog" id="event-dialog" aria-labelledby="dialog-title">
-    <div class="dialog-shell">
-      <button class="dialog-close icon-button" id="dialog-close" type="button" aria-label="关闭场次详情"><svg><use href="#icon-close"></use></svg></button>
-      <div id="dialog-content"></div>
-    </div>
+  <nav class="mobile-nav" aria-label="移动端导航">
+    <a class="active" href="#live"><svg><use href="#i-home"/></svg><span>正在直播</span></a>
+    <a href="#schedule"><svg><use href="#i-grid"/></svg><span>全部场次</span></a>
+    <button type="button" id="mobileSearch"><svg><use href="#i-search"/></svg><span>搜索</span></button>
+    <button type="button" id="mobileFavorites"><svg><use href="#i-heart"/></svg><span>我的提醒</span></button>
+  </nav>
+
+  <dialog class="search-dialog" id="searchDialog" aria-labelledby="searchTitle">
+    <div class="dialog-search-head"><svg><use href="#i-search"/></svg><label class="sr-only" for="globalSearch" id="searchTitle">全局搜索</label><input id="globalSearch" type="search" placeholder="搜索主播、奖品或时间…" autocomplete="off"><button class="key-hint" type="button" data-close-dialog>ESC</button></div>
+    <div class="search-results" id="globalResults"></div>
+    <div class="search-footer"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 查看详情</span><span>数据快照 12.08 10:24</span></div>
   </dialog>
 
-  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <dialog class="detail-dialog" id="detailDialog" aria-labelledby="detailTitle">
+    <button class="dialog-close icon-button" type="button" data-close-dialog aria-label="关闭详情"><svg><use href="#i-close"/></svg></button>
+    <div id="detailContent"></div>
+  </dialog>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="app.js"></script>
 </body>
 </html>

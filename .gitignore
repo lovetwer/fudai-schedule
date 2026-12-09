@@ -1,4 +1,5 @@
 .playwright-cli/
 .impeccable.md
 *.log
+.cutout.py
 .DS_Store
